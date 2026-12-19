@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>قائمة مهامي - شهيرة الريفي</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: "Segoe UI", Tahoma, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #1b1429, #2b1e3e);
+      color: #f8fafc;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 40px 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 620px;
+      background: #241b35;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 22px;
+      padding: 28px 24px;
+      box-shadow: 0 22px 45px rgba(0, 0, 0, 0.45);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 28px;
+      color: #f59e0b;
+    }
+
+    .header p {
+      margin: 6px 0 0;
+      color: #cbd5e1;
+      font-size: 14px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .input-row input {
+      flex: 1;
+      padding: 13px 15px;
+      border-radius: 12px;
+      border: 1px solid rgba(167, 139, 250, 0.3);
+      background: #171024;
+      color: #fff;
+      font-size: 15px;
+      outline: none;
+    }
+
+    .input-row input:focus {
+      border-color: #f59e0b;
+    }
+
+    .btn-add {
+      padding: 0 22px;
+      border: none;
+      border-radius: 12px;
+      background: #f59e0b;
+      color: #1b1429;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .btn-add:hover {
+      background: #fbbf24;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      padding: 7px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: #33264a;
+      color: #f3e8ff;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .filter-btn.active {
+      background: #f59e0b;
+      color: #1b1429;
+      border-color: #f59e0b;
+      font-weight: 700;
+    }
+
+    .btn-clear-done {
+      background: transparent;
+      border: none;
+      color: #f87171;
+      cursor: pointer;
+      font-size: 13px;
+      padding: 6px 8px;
+    }
+
+    .btn-clear-done:hover {
+      text-decoration: underline;
+    }
+
+    .todo-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #171024;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .todo-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      word-break: break-word;
+    }
+
+    .todo-left input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #f59e0b;
+      cursor: pointer;
+    }
+
+    .todo-text.completed {
+      text-decoration: line-through;
+      color: #94a3b8;
+    }
+
+    .btn-delete {
+      background: #6b2135;
+      color: #ffd6e0;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: #94a3b8;
+      padding: 26px 10px;
+      font-size: 14px;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 22px;
+      font-size: 12px;
+      color: #a78bfa;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <h1>قائمة مهامي</h1>
+      <p>كن منظماً ومنتجاً</p>
+    </div>
+
+    <form id="todoForm" class="input-row">
+      <input
+        id="todoInput"
+        type="text"
+        placeholder="ما المهمة التي تريد إنجازها؟"
+        autocomplete="off"
+      />
+      <button type="submit" class="btn-add">إضافة</button>
+    </form>
+
+    <div class="toolbar">
+      <div class="filters">
+        <button class="filter-btn active" data-filter="all">الكل</button>
+        <button class="filter-btn" data-filter="active">النشطة</button>
+        <button class="filter-btn" data-filter="completed">المكتملة</button>
+      </div>
+      <button id="clearCompletedBtn" class="btn-clear-done" type="button">
+        حذف المكتملة
+      </button>
+    </div>
+
+    <ul id="todoList" class="todo-list"></ul>
+
+    <div class="footer">
+      إعداد: شهيرة الريفي | 2320235965
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "shaheera_todos_v1";
+    let tasks = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    let currentFilter = "all";
+
+    const todoForm = document.getElementById("todoForm");
+    const todoInput = document.getElementById("todoInput");
+    const todoList = document.getElementById("todoList");
+    const clearCompletedBtn = document.getElementById("clearCompletedBtn");
+    const filterButtons = document.querySelectorAll(".filter-btn");
+
+    // حفظ المهام في التخزين المحلي
+    function saveTasks() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+    }
+
+    // إعادة رسم القائمة حسب الفلتر الحالي
+    function renderTasks() {
+      const filtered = tasks.filter((task) => {
+        if (currentFilter === "active") return !task.completed;
+        if (currentFilter === "completed") return task.completed;
+        return true;
+      });
+
+      todoList.innerHTML = "";
+
+      if (filtered.length === 0) {
+        todoList.innerHTML =
+          '<li class="empty-state">لا توجد مهام بعد، أضف مهمة من الأعلى!</li>';
+        return;
+      }
+
+      filtered.forEach((task) => {
+        const li = document.createElement("li");
+        li.className = "todo-item";
+
+        const left = document.createElement("div");
+        left.className = "todo-left";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = task.completed;
+        checkbox.addEventListener("change", () => toggleTask(task.id));
+
+        const span = document.createElement("span");
+        span.className = "todo-text" + (task.completed ? " completed" : "");
+        span.textContent = task.text;
+
+        left.append(checkbox, span);
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "btn-delete";
+        delBtn.textContent = "حذف";
+        delBtn.addEventListener("click", () => deleteTask(task.id));
+
+        li.append(left, delBtn);
+        todoList.appendChild(li);
+      });
+    }
+
+    // إضافة مهمة جديدة
+    todoForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = todoInput.value.trim();
+      if (!text) return;
+
+      tasks.unshift({
+        id: Date.now(),
+        text,
+        completed: false
+      });
+
+      todoInput.value = "";
+      saveTasks();
+      renderTasks();
+    });
+
+    // تبديل حالة الإنجاز
+    function toggleTask(id) {
+      tasks = tasks.map((task) =>
+        task.id === id ? { ...task, completed: !task.completed } : task
+      );
+      saveTasks();
+      renderTasks();
+    }
+
+    // حذف مهمة واحدة
+    function deleteTask(id) {
+      tasks = tasks.filter((task) => task.id !== id);
+      saveTasks();
+      renderTasks();
+    }
+
+    // حذف المهام المكتملة فقط
+    clearCompletedBtn.addEventListener("click", () => {
+      tasks = tasks.filter((task) => !task.completed);
+      saveTasks();
+      renderTasks();
+    });
+
+    // التبديل بين الفلاتر
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentFilter = btn.dataset.filter;
+        filterButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderTasks();
+      });
+    });
+
+    renderTasks();
+  </script>
+</body>
+</html>
+Napisz wiadomość
+Napisz do: Shaheera Mohammed
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>قائمة مهامي - شهيرة الريفي</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: "Segoe UI", Tahoma, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #1b1429, #2b1e3e);
+      color: #f8fafc;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 40px 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 620px;
+      background: #241b35;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 22px;
+      padding: 28px 24px;
+      box-shadow: 0 22px 45px rgba(0, 0, 0, 0.45);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 28px;
+      color: #f59e0b;
+    }
+
+    .header p {
+      margin: 6px 0 0;
+      color: #cbd5e1;
+      font-size: 14px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .input-row input {
+      flex: 1;
+      padding: 13px 15px;
+      border-radius: 12px;
+      border: 1px solid rgba(167, 139, 250, 0.3);
+      background: #171024;
+      color: #fff;
+      font-size: 15px;
+      outline: none;
+    }
+
+    .input-row input:focus {
+      border-color: #f59e0b;
+    }
+
+    .btn-add {
+      padding: 0 22px;
+      border: none;
+      border-radius: 12px;
+      background: #f59e0b;
+      color: #1b1429;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .btn-add:hover {
+      background: #fbbf24;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      padding: 7px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: #33264a;
+      color: #f3e8ff;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .filter-btn.active {
+      background: #f59e0b;
+      color: #1b1429;
+      border-color: #f59e0b;
+      font-weight: 700;
+    }
+
+    .btn-clear-done {
+      background: transparent;
+      border: none;
+      color: #f87171;
+      cursor: pointer;
+      font-size: 13px;
+      padding: 6px 8px;
+    }
+
+    .btn-clear-done:hover {
+      text-decoration: underline;
+    }
+
+    .todo-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #171024;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .todo-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      word-break: break-word;
+    }
+
+    .todo-left input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #f59e0b;
+      cursor: pointer;
+    }
+
+    .todo-text.completed {
+      text-decoration: line-through;
+      color: #94a3b8;
+    }
+
+    .btn-delete {
+      background: #6b2135;
+      color: #ffd6e0;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: #94a3b8;
+      padding: 26px 10px;
+      font-size: 14px;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 22px;
+      font-size: 12px;
+      color: #a78bfa;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <h1>قائمة مهامي</h1>
+      <p>كن منظماً ومنتجاً</p>
+    </div>
+
+    <form id="todoForm" class="input-row">
+      <input
+        id="todoInput"
+        type="text"
+        placeholder="ما المهمة التي تريد إنجازها؟"
+        autocomplete="off"
+      />
+      <button type="submit" class="btn-add">إضافة</button>
+    </form>
+
+    <div class="toolbar">
+      <div class="filters">
+        <button class="filter-btn active" data-filter="all">الكل</button>
+        <button class="filter-btn" data-filter="active">النشطة</button>
+        <button class="filter-btn" data-filter="completed">المكتملة</button>
+      </div>
+      <button id="clearCompletedBtn" class="btn-clear-done" type="button">
+        حذف المكتملة
+      </button>
+    </div>
+
+    <ul id="todoList" class="todo-list"></ul>
+
+    <div class="footer">
+      إعداد: شهيرة الريفي | 2320235965
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "shaheera_todos_v1";
+    let tasks = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    let currentFilter = "all";
+
+    const todoForm = document.getElementById("todoForm");
+    const todoInput = document.getElementById("todoInput");
+    const todoList = document.getElementById("todoList");
+    const clearCompletedBtn = document.getElementById("clearCompletedBtn");
+    const filterButtons = document.querySelectorAll(".filter-btn");
+
+    // حفظ المهام في التخزين المحلي
+    function saveTasks() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+    }
+
+    // إعادة رسم القائمة حسب الفلتر الحالي
+    function renderTasks() {
+      const filtered = tasks.filter((task) => {
+        if (currentFilter === "active") return !task.completed;
+        if (currentFilter === "completed") return task.completed;
+        return true;
+      });
+
+      todoList.innerHTML = "";
+
+      if (filtered.length === 0) {
+        todoList.innerHTML =
+          '<li class="empty-state">لا توجد مهام بعد، أضف مهمة من الأعلى!</li>';
+        return;
+      }
+
+      filtered.forEach((task) => {
+        const li = document.createElement("li");
+        li.className = "todo-item";
+
+        const left = document.createElement("div");
+        left.className = "todo-left";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = task.completed;
+        checkbox.addEventListener("change", () => toggleTask(task.id));
+
+        const span = document.createElement("span");
+        span.className = "todo-text" + (task.completed ? " completed" : "");
+        span.textContent = task.text;
+
+        left.append(checkbox, span);
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "btn-delete";
+        delBtn.textContent = "حذف";
+        delBtn.addEventListener("click", () => deleteTask(task.id));
+
+        li.append(left, delBtn);
+        todoList.appendChild(li);
+      });
+    }
+
+    // إضافة مهمة جديدة
+    todoForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = todoInput.value.trim();
+      if (!text) return;
+
+      tasks.unshift({
+        id: Date.now(),
+        text,
+        completed: false
+      });
+
+      todoInput.value = "";
+      saveTasks();
+      renderTasks();
+    });
+
+    // تبديل حالة الإنجاز
+    function toggleTask(id) {
+      tasks = tasks.map((task) =>
+        task.id === id ? { ...task, completed: !task.completed } : task
+      );
+      saveTasks();
+      renderTasks();
+    }
+
+    // حذف مهمة واحدة
+    function deleteTask(id) {
+      tasks = tasks.filter((task) => task.id !== id);
+      saveTasks();
+      renderTasks();
+    }
+
+    // حذف المهام المكتملة فقط
+    clearCompletedBtn.addEventListener("click", () => {
+      tasks = tasks.filter((task) => !task.completed);
+      saveTasks();
+      renderTasks();
+    });
+
+    // التبديل بين الفلاتر
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentFilter = btn.dataset.filter;
+        filterButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderTasks();
+      });
+    });
+
+    renderTasks();
+  </script>
+</body>
+</html>
