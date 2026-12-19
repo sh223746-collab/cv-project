@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<!-- إعداد الطالبة: شهيرة محمد الريفي | الرقم الجامعي: 2320235965 -->
+<!-- جامعة الأقصى - مساق تصميم وإدارة مواقع الإنترنت 1 -->
+<!-- المهمة 01 - الأسبوع 08: آلة حاسبة تفاعلية بلغة JavaScript -->
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>آلة حاسبة - شهيرة الريفي</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: "Segoe UI", Tahoma, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #1b1429, #2b1e3e);
+      color: #f8fafc;
+      padding: 16px;
+    }
+
+    .calc-box {
+      width: 100%;
+      max-width: 350px;
+      background: #241b35;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 26px;
+      padding: 22px;
+      box-shadow: 0 22px 45px rgba(0, 0, 0, 0.45);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      color: #e9d5ff;
+      letter-spacing: 0.4px;
+    }
+
+    .header p {
+      margin: 4px 0 0;
+      font-size: 11px;
+      color: #a78bfa;
+    }
+
+    .screen {
+      width: 100%;
+      background: #171024;
+      color: #ffffff;
+      border: 1px solid rgba(167, 139, 250, 0.25);
+      border-radius: 16px;
+      padding: 18px 14px;
+      font-size: 34px;
+      text-align: left;
+      direction: ltr;
+      margin-bottom: 18px;
+      outline: none;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 11px;
+    }
+
+    button {
+      height: 56px;
+      border: none;
+      border-radius: 16px;
+      font-size: 19px;
+      font-weight: 600;
+      cursor: pointer;
+      background: #33264a;
+      color: #f3e8ff;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    button:hover {
+      background: #42325f;
+    }
+
+    button:active {
+      transform: scale(0.95);
+    }
+
+    .btn-clear {
+      background: #6b2135;
+      color: #ffd6e0;
+    }
+
+    .btn-clear:hover {
+      background: #882b44;
+    }
+
+    .btn-op {
+      background: #3c2a54;
+      color: #fbbf24;
+    }
+
+    .btn-equal {
+      background: #f59e0b
